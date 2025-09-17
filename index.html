@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Quiz Verde con Tiempo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            background: linear-gradient(120deg, #a8e063 0%, #56ab2f 100%);
+            font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+        }
+        #quiz-container {
+            background: rgba(255,255,255,0.97);
+            padding: 38px 32px;
+            max-width: 420px;
+            margin: 60px auto;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(88,171,47,0.13), 0 2px 8px rgba(168,224,99,0.10);
+            position: relative;
+            border: 2px solid #a8e063;
+        }
+        .question {
+            font-size: 1.28em;
+            font-weight: 600;
+            color: #388e3c;
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+        }
+        .answers button {
+            display: block;
+            width: 100%;
+            margin-bottom: 14px;
+            padding: 12px 10px;
+            border: none;
+            border-radius: 8px;
+            background: #eafbe7;
+            color: #388e3c;
+            font-size: 1.02em;
+            cursor: pointer;
+            transition: background 0.18s, transform 0.18s;
+            box-shadow: 0 2px 8px rgba(88,171,47,0.07);
+            font-family: inherit;
+        }
+        .answers button:hover {
+            background: #c7eab2;
+            transform: scale(1.04);
+        }
+        #result {
+            font-weight: bold;
+            margin-top: 19px;
+            font-size: 1.11em;
+            min-height: 28px;
+            color: #388e3c;
+        }
+        #next {
+            display:none;
+            margin-top: 23px;
+            background: linear-gradient(90deg,#a8e063,#56ab2f);
+            color:#fff;
+            border:none;
+            padding: 12px 25px;
+            border-radius: 9px;
+            font-size: 1em;
+            cursor:pointer;
+            box-shadow: 0 2px 12px rgba(88,171,47,0.10), 0 2px 8px rgba(168,224,99,0.10);
+            transition: background 0.22s;
+            font-family: inherit;
+        }
+        #next:hover { background: linear-gradient(90deg,#56ab2f,#a8e063);}
+        #score {
+            position: absolute;
+            top: -24px;
+            right: 18px;
+            background: #a8e063;
+            color: #388e3c;
+            font-weight: bold;
+            padding: 9px 18px;
+            border-radius: 28px;
+            box-shadow: 0 2px 10px rgba(88,171,47,0.18);
+            font-size: 1em;
+            animation: scorePop 0.5s;
+            border: 2px solid #fff;
+        }
+        #timer {
+            position: absolute;
+            top: -24px;
+            left: 18px;
+            background: #388e3c;
+            color: #fff;
+            font-weight: bold;
+            padding: 9px 18px;
+            border-radius: 28px;
+            box-shadow: 0 2px 10px rgba(88,171,47,0.18);
+            font-size: 1em;
+            animation: scorePop 0.5s;
+            border: 2px solid #fff;
+        }
+        @keyframes scorePop {
+            0% { transform: scale(0.7);}
+            75% { transform: scale(1.13);}
+            100% { transform: scale(1);}
+        }
+        .final-message {
+            text-align: center;
+            font-size: 1.21em;
+            color: #388e3c;
+            margin-top: 22px;
+            font-weight: 500;
+        }
+        .final-score {
+            font-size: 2.1em;
+            font-weight: bold;
+            color: #56ab2f;
+            margin: 14px 0;
+            animation: scorePop 0.5s;
+        }
+    </style>
+</head>
+<body>
+    <div id="quiz-container">
+        <div id="timer">Tiempo: 10</div>
+        <div id="score">Puntaje: 0</div>
+        <div class="question" id="question"></div>
+        <div class="answers" id="answers"></div>
+        <div id="result"></div>
+        <button id="next">Siguiente</button>
+    </div>
+    <script>
+        const quiz = [
+            {
+                question: "¿Cuál es la capital de España?",
+                answers: ["Barcelona", "Madrid", "Sevilla", "Valencia"],
+                correct: 1
+            },
+            {
+                question: "¿En qué año llegó el hombre a la Luna?",
+                answers: ["1965", "1969", "1972", "1977"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es el animal terrestre más rápido?",
+                answers: ["León", "Antílope", "Guepardo", "Caballo"],
+                correct: 2
+            },
+            {
+                question: "¿Quién pintó la Mona Lisa?",
+                answers: ["Vincent Van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Claude Monet"],
+                correct: 2
+            },
+            {
+                question: "¿Cuál es el océano más grande del mundo?",
+                answers: ["Atlántico", "Índico", "Pacífico", "Ártico"],
+                correct: 2
+            },
+            {
+                question: "¿Qué planeta es conocido como el planeta rojo?",
+                answers: ["Mercurio", "Venus", "Marte", "Júpiter"],
+                correct: 2
+            },
+            {
+                question: "¿En qué país nació el tango?",
+                answers: ["Argentina", "Uruguay", "Brasil", "México"],
+                correct: 0
+            },
+            {
+                question: "¿Quién escribió 'Cien años de soledad'?",
+                answers: ["Mario Vargas Llosa", "Gabriel García Márquez", "Isabel Allende", "Julio Cortázar"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es el metal más ligero?",
+                answers: ["Litio", "Aluminio", "Oro", "Hierro"],
+                correct: 0
+            },
+            {
+                question: "¿Qué instrumento tiene teclas, pedales y cuerdas?",
+                answers: ["Guitarra", "Violín", "Piano", "Saxofón"],
+                correct: 2
+            }
+        ];
+
+        let current = 0;
+        let score = 0;
+        let timerInterval;
+        let timeLimit = 10; // segundos por pregunta
+        let timeLeft = timeLimit;
+        let answered = false;
+
+        function updateScore() {
+            document.getElementById('score').textContent = `Puntaje: ${score}`;
+            document.getElementById('score').style.animation = 'scorePop 0.5s';
+            setTimeout(()=>{ document.getElementById('score').style.animation = ''; },500);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer').textContent = `Tiempo: ${timeLeft}`;
+            document.getElementById('timer').style.animation = 'scorePop 0.5s';
+            setTimeout(()=>{ document.getElementById('timer').style.animation = ''; },500);
+        }
+
+        function startTimer() {
+            timeLeft = timeLimit;
+            updateTimerDisplay();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    if (!answered) {
+                        timeoutAnswer();
+                    }
+                }
+            }, 1000);
+        }
+
+        function showQuestion() {
+            answered = false;
+            document.getElementById('result').textContent = "";
+            document.getElementById('next').style.display = "none";
+            const q = quiz[current];
+            document.getElementById('question').textContent = `Pregunta ${current+1} de ${quiz.length}: ${q.question}`;
+            const answersDiv = document.getElementById('answers');
+            answersDiv.innerHTML = '';
+            q.answers.forEach((answer, i) => {
+                const btn = document.createElement('button');
+                btn.textContent = answer;
+                btn.onclick = () => checkAnswer(i, btn);
+                answersDiv.appendChild(btn);
+            });
+            startTimer();
+        }
+
+        function checkAnswer(selected, btn) {
+            if (answered) return;
+            answered = true;
+            clearInterval(timerInterval);
+            const q = quiz[current];
+            let resDiv = document.getElementById('result');
+            if(selected === q.correct) {
+                resDiv.textContent = "¡Correcto!";
+                resDiv.style.color = "#388e3c";
+                score++;
+                updateScore();
+                btn.style.background = "#a8e063";
+            } else {
+                resDiv.textContent = `Incorrecto. La respuesta correcta es: ${q.answers[q.correct]}`;
+                resDiv.style.color = "#d32f2f";
+                btn.style.background = "#ffd3d3";
+                document.querySelectorAll('#answers button')[q.correct].style.background = "#a8e063";
+            }
+            Array.from(document.getElementById('answers').children).forEach(b => b.disabled = true);
+            document.getElementById('next').style.display = "inline-block";
+        }
+
+        function timeoutAnswer() {
+            answered = true;
+            const q = quiz[current];
+            let resDiv = document.getElementById('result');
+            resDiv.textContent = `¡Tiempo agotado! La respuesta correcta era: ${q.answers[q.correct]}`;
+            resDiv.style.color = "#d32f2f";
+            document.querySelectorAll('#answers button')[q.correct].style.background = "#a8e063";
+            Array.from(document.getElementById('answers').children).forEach(b => b.disabled = true);
+            document.getElementById('next').style.display = "inline-block";
+        }
+
+        document.getElementById('next').onclick = function() {
+            current++;
+            if(current < quiz.length) {
+                showQuestion();
+            } else {
+                clearInterval(timerInterval);
+                document.getElementById('quiz-container').innerHTML = `
+                    <div class="final-message">¡Juego terminado!<br>
+                    <span class="final-score">${score} / ${quiz.length}</span>
+                    ${score === quiz.length ? "¡Perfecto! 🎉" : (score > quiz.length/2 ? "¡Buen trabajo! 👍" : "¡Sigue practicando! 😉")}
+                    </div>
+                `;
+            }
+        };
+
+        showQuestion();
+    </script>
+</body>
+</html>
